@@ -35,7 +35,8 @@ export function createApp(deps: AppDeps = createDefaultAuthServices()) {
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true }));
   if (env.NODE_ENV !== 'test') app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev'));
-  app.use(express.json({ limit: '1mb' }));
+  // No client sends compressed bodies; refusing them closes body-parser's decompression DoS.
+  app.use(express.json({ limit: '1mb', inflate: false }));
 
   app.use(
     '/api',
